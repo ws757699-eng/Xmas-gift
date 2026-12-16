@@ -1,0 +1,55 @@
+[hidden] { display: none !important; }
+:root {
+  --bg: #f6f5f2; --card: #fff; --ink: #1d1d1f; --soft: #6b6b70; --line: #e3e1dc;
+  --wait: #8a8a90; --writing: #2f6fdb; --done: #1f8a4c; --missed: #c8372d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
+button { font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 16px; border: 1px solid var(--line); background: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ghost { background: transparent; }
+.note { color: var(--soft); font-size: 13px; }
+.row { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.row .note { margin-right: auto; }
+
+.top { max-width: 1280px; margin: 0 auto; padding: 24px 24px 8px; display: grid; grid-template-columns: 1fr auto; align-items: end; }
+.top h1 { margin: 0; font-size: 24px; }
+.top .sub { margin: 0; color: var(--soft); grid-column: 1; }
+.top button { grid-column: 2; grid-row: 1 / span 2; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 48px; }
+.ask { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 8px; }
+.ask label { font-weight: 700; }
+textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+
+.stage { margin-top: 24px; }
+.stage h2 { font-size: 17px; margin: 0 0 8px; display: flex; gap: 8px; align-items: baseline; }
+.stage h2 small { color: var(--soft); font-weight: 400; font-size: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--c, var(--line)); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; min-height: 140px; }
+.card header { display: flex; align-items: center; gap: 8px; }
+.card .name { font-weight: 700; }
+.card .role { color: var(--soft); font-size: 13px; }
+.card .badge { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; color: #fff; background: var(--wait); white-space: nowrap; }
+.badge[data-s="작성 중"] { background: var(--writing); animation: pulse 1.2s ease-in-out infinite; }
+.badge[data-s="완료"] { background: var(--done); }
+.badge[data-s="미제출"] { background: var(--missed); }
+@keyframes pulse { 50% { opacity: .55; } }
+.card .meta { color: var(--soft); font-size: 12px; margin: 2px 0 6px; min-height: 18px; }
+.card .text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
+.card .reason { color: var(--missed); }
+.stage.final .cards { grid-template-columns: 1fr; }
+
+.exports { margin-top: 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.exports > span:first-child { font-weight: 700; }
+#exportBtns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+dialog { border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(560px, 92vw); }
+dialog::backdrop { background: #0005; }
+dialog h2 { margin-top: 0; }
+.field { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 12px 0; }
+.field strong { grid-column: 1 / -1; }
+.field label { font-size: 12px; color: var(--soft); display: grid; }
+.field input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.check { display: flex; gap: 8px; align-items: center; }
