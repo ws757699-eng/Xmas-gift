@@ -13,7 +13,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216044540';
+window.BUILD='20261216050203';
 (function(){
  var busy=false;
  function check(){
@@ -170,7 +170,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 <div class="scr fold" id="scr">
  <div id="room"></div>
  <div class="hud">
-  <div class="pills"><span>크리스마스선물이니</span><span>원석과 1:1</span><span id="rnd">1/10판</span><span class="hard">지옥</span></div>
+  <div class="pills"><span>크리스마스선물이니</span><span>원석과 1:1</span><span id="rnd">1/10판</span><span class="hard" id="lvT">쉬움</span></div>
   <div class="speed"><span id="spdT">상대 반응 0.55초</span><div><i id="spdB"></i></div></div>
   <div class="score"><span>나 <b id="scMe">28</b></span><span>원석 <b id="scOp">28</b></span></div>
  </div>
@@ -188,7 +188,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
  <div class="ov on" id="ovStart">
   <h1>크리스마스선물이니</h1>
   <p>같은 과일이 정확히 5개 보이면 원석보다 먼저 종을 쳐요. 카드는 저절로 넘어가요. 종은 전면 카메라 앞에서 손을 흔들어 쳐요.</p>
-  <div class="row"><button class="btn" id="bStart">시작</button></div>
+  <div class="row"><button class="btn" data-lv="easy">쉬움</button><button class="btn alt" data-lv="normal">보통</button><button class="btn alt" data-lv="hell">지옥</button></div>
   <button class="gear" id="bSet" aria-label="손 흔들기 감도">⚙</button>
   <small id="camInfo"></small>
  </div>
@@ -280,7 +280,10 @@ const say=async ln=>{const buf=await decode(ln.b);
 let G=null,aiT=null,opT=null,busy=false,started=false,lastLine=-1,lastPic=-1,ignoreUntil=0;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const newDeck=()=>{const d=[];for(const f of FR)for(const [n,k] of [[1,5],[2,3],[3,3],[4,2],[5,1]])for(let i=0;i<k;i++)d.push({f,n});return shuffle(d)};
-const react=()=>Math.max(.22,.55-G.round*(.33/9));
+// 난이도: 상대 반응(초)과 카드 간격(밀리초). 판마다 처음 값에서 끝 값 쪽으로 빨라져요.
+const LV={easy:{name:'쉬움',r0:1.3,r1:.8,g0:2300,g1:1700,fl:.02},normal:{name:'보통',r0:.85,r1:.45,g0:1800,g1:1200,fl:.04},hell:{name:'지옥',r0:.55,r1:.22,g0:1400,g1:850,fl:.08}};
+let lv=LV.easy;
+const react=()=>Math.max(lv.r1,lv.r0-Math.min(G.round,9)*((lv.r0-lv.r1)/9));
 const total=p=>p.deck.length+p.pile.length;
 const top=p=>p.pile[p.pile.length-1];
 const is5=()=>{const s={};for(const p of [G.me,G.op]){const c=top(p);if(c)s[c.f]=(s[c.f]||0)+c.n}return Object.values(s).includes(5)};
@@ -293,7 +296,7 @@ const render=()=>{
  $('tOp').textContent=`원석 카드 · ${G.op.deck.length}장`;
  $('scMe').textContent=total(G.me);$('scOp').textContent=total(G.op);
  $('rnd').textContent=`${Math.min(G.round+1,ROUNDS)}/${ROUNDS}판`;
- const r=react();$('spdT').textContent=`상대 반응 ${r.toFixed(2)}초`;$('spdB').style.width=Math.round((.6-r)/.38*100)+'%';
+ const r=react();$('spdT').textContent=`상대 반응 ${r.toFixed(2)}초`;$('spdB').style.width=Math.max(4,Math.round((1.35-r)/1.13*100))+'%';
  const myTurn=G.turn==='me'&&!busy;
  $('cMe').classList.toggle('turn',myTurn);
 };
@@ -312,12 +315,12 @@ const newGame=()=>{
 const afterFlip=()=>{
  clearTimeout(aiT);
  if(is5()){const ms=(react()+(Math.random()*.1-.03))*1000;aiT=setTimeout(aiRing,ms)}
- else if(Math.random()<.08+G.round*.02){aiT=setTimeout(fakeFlinch,react()*1000)}
+ else if(Math.random()<lv.fl+G.round*.02){aiT=setTimeout(fakeFlinch,react()*1000)}
 };
 const fakeFlinch=()=>{if(busy||!G)return;const o=$('opp');o.classList.remove('flinch');void o.offsetWidth;o.classList.add('flinch');const h=$('hand');h.className='hand peek';setTimeout(()=>{if(!busy)h.className='hand'},260)};
 
 // 카드는 나와 원석이 번갈아 자동으로 넘겨요. 판이 갈수록 조금씩 빨라져요.
-const gap=()=>Math.max(850,1400-Math.min(G.round,10)*55)+Math.random()*300;
+const gap=()=>Math.max(lv.g1,lv.g0-Math.min(G.round,10)*((lv.g0-lv.g1)/10))+Math.random()*300;
 const schedNext=(ms)=>{clearTimeout(opT);opT=setTimeout(autoFlip,ms==null?gap():ms)};
 const autoFlip=()=>{
  if(!started||!G||G.over||busy)return;
@@ -427,7 +430,7 @@ const press=(el,fn)=>el.addEventListener('pointerdown',e=>{e.preventDefault();fn
 press($('bell'),()=>{if(!camOK||S.tapBell)myRing()});
 $('fbtn').addEventListener('click',()=>{const s=$('scr');s.classList.toggle('fold');try{localStorage.setItem('xg-fold',s.classList.contains('fold')?'1':'0')}catch(e){}});
 try{if(localStorage.getItem('xg-fold')==='0')$('scr').classList.remove('fold')}catch(e){}
-$('bStart').addEventListener('click',async()=>{unlockAudio();S.lines.forEach(l=>decode(l.b));await startCam();$('ovStart').classList.remove('on');newGame();started=true;msg('카드가 곧 넘어가요. 5개면 손을 흔들어요!',false,1800)});
+document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',async()=>{lv=LV[b.dataset.lv];$('lvT').textContent=lv.name;unlockAudio();S.lines.forEach(l=>decode(l.b));await startCam();$('ovStart').classList.remove('on');newGame();started=true;msg('카드가 곧 넘어가요. 5개면 손을 흔들어요!',false,1800)}));
 $('bAgain').addEventListener('click',()=>{unlockAudio();$('ovEnd').classList.remove('on');newGame();started=true});
 $('bHome').addEventListener('click',()=>{$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');started=false});
 $('bSet').addEventListener('click',()=>{unlockAudio();openPanel()});
