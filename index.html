@@ -13,7 +13,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216062424';
+window.BUILD='20261216063928';
 (function(){
  var busy=false;
  function check(){
@@ -126,6 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 @keyframes smug2{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .ov small{color:#ffe066;font-size:clamp(11px,1.5cqw,17px)}
+@media (orientation:portrait){.cam video{inset:auto;left:50%;top:50%;width:75%;height:133.34%;transform:translate(-50%,-50%) rotate(-90deg) scaleX(-1)}}
 @media (orientation:portrait){.stage{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}.scr{width:min(100vh,calc(100vw*2.1667))}}
 .panel{position:fixed;inset:0;z-index:20;display:none;background:#1e140d;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 .panel.on{display:block}
@@ -306,7 +307,7 @@ let G=null,aiT=null,opT=null,busy=false,started=false,lastLine=-1,lastPic=-1,ign
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const newDeck=()=>{const d=[];for(const f of FR)for(const [n,k] of [[1,5],[2,3],[3,3],[4,2],[5,1]])for(let i=0;i<k;i++)d.push({f,n});return shuffle(d)};
 // 난이도: 상대 반응(초)과 카드 간격(밀리초). 판마다 처음 값에서 끝 값 쪽으로 빨라져요.
-const LV={easy:{name:'쉬움',r0:1.3,r1:.8,g0:2300,g1:1700,fl:.02},normal:{name:'보통',r0:.85,r1:.45,g0:1800,g1:1200,fl:.04},hell:{name:'지옥',r0:.55,r1:.22,g0:1400,g1:850,fl:.08}};
+const LV={easy:{name:'쉬움',r0:1.9,r1:1.3,g0:2600,g1:2000,fl:.01},normal:{name:'보통',r0:1.35,r1:.85,g0:2100,g1:1500,fl:.03},hell:{name:'지옥',r0:.95,r1:.55,g0:1700,g1:1100,fl:.06}};
 let lv=LV.easy;
 const react=()=>Math.max(lv.r1,lv.r0-Math.min(G.round,9)*((lv.r0-lv.r1)/9));
 const total=p=>p.deck.length+p.pile.length;
@@ -321,7 +322,7 @@ const render=()=>{
  $('tOp').textContent=`원석 카드 · ${G.op.deck.length}장`;
  $('scMe').textContent=total(G.me);$('scOp').textContent=total(G.op);
  $('rnd').textContent=`${Math.min(G.round+1,ROUNDS)}/${ROUNDS}판`;
- const r=react();$('spdT').textContent=`상대 반응 ${r.toFixed(2)}초`;$('spdB').style.width=Math.max(4,Math.round((1.35-r)/1.13*100))+'%';
+ const r=react();$('spdT').textContent=`상대 반응 ${r.toFixed(2)}초`;$('spdB').style.width=Math.min(100,Math.max(4,Math.round((2.05-r)/1.6*100)))+'%';
  const myTurn=G.turn==='me'&&!busy;
  $('cMe').classList.toggle('turn',myTurn);
 };
@@ -340,7 +341,7 @@ const newGame=()=>{
 const afterFlip=()=>{
  clearTimeout(aiT);
  if(is5()){const ms=(react()+(Math.random()*.1-.03))*1000;aiT=setTimeout(aiRing,ms)}
- else if(Math.random()<lv.fl+G.round*.02){aiT=setTimeout(fakeFlinch,react()*1000)}
+ else if(Math.random()<lv.fl+G.round*.015){aiT=setTimeout(fakeFlinch,react()*1000)}
 };
 const fakeFlinch=()=>{if(busy||!G)return;const o=$('opp');o.classList.remove('flinch');void o.offsetWidth;o.classList.add('flinch');const h=$('hand');h.className='hand peek';setTimeout(()=>{if(!busy)h.className='hand'},260)};
 
