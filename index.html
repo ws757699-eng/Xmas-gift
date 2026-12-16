@@ -13,7 +13,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216062146';
+window.BUILD='20261216062424';
 (function(){
  var busy=false;
  function check(){
@@ -94,6 +94,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msg.bad{background:var(--red);color:#fff}
 .taunt{position:absolute;inset:0;z-index:7;display:none}
 .taunt.on{display:block}
+.scr:has(.taunt.on) .fbtn{display:none}
 .dimz{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#0006 18%,#000e 62%)}
 .zoom{position:absolute;left:50%;top:4%;width:32cqw;aspect-ratio:1;border-radius:50%;border:.9cqw solid #fff;overflow:hidden;box-shadow:0 2cqw 6cqw #000;background:#6c829e;animation:smug 2.4s ease-in-out infinite}
 @keyframes smug{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(3deg)}}
