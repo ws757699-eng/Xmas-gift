@@ -13,7 +13,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216053848';
+window.BUILD='20261216062146';
 (function(){
  var busy=false;
  function check(){
@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes smug{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(3deg)}}
 .wig{position:absolute;left:73%;top:26%;width:9cqw;transform-origin:30% 90%;filter:drop-shadow(0 .8cqw 1cqw #000a);animation:wig .5s ease-in-out infinite alternate}
 @keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
-.line{position:absolute;left:0;right:0;top:78%;text-align:center;color:#fff;font-size:clamp(20px,4.4cqw,50px);letter-spacing:.05em;text-shadow:0 .4cqw 1.4cqw #000;opacity:0;transform:translateY(.6cqw);transition:opacity .25s,transform .25s}
+.line{position:absolute;left:0;right:0;top:81%;text-align:center;color:#fff;font-size:clamp(20px,4.4cqw,50px);letter-spacing:.05em;text-shadow:0 .4cqw 1.4cqw #000;opacity:0;transform:translateY(.6cqw);transition:opacity .25s,transform .25s}
 .line.on{opacity:1;transform:none}
 .ov{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;background:#120b07cc;text-align:center;padding:2cqw}
 .ov.on{display:flex}
@@ -115,7 +115,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ovHelp li b{position:absolute;left:0;top:0;font-size:1.2em;line-height:1.1}
 #ovHelp small{color:var(--soft);font-size:clamp(11px,1.5cqw,16px)}
 .btn.alt{background:#ffffff22;border:.2cqw solid #fff6}
-.ov .zoom{position:relative;left:auto;top:auto;width:22cqw;animation:smug2 2.4s ease-in-out infinite}
+.ov .zoom{position:relative;left:auto;top:auto;height:18cqw;animation:smug2 2.4s ease-in-out infinite}
+/* 조롱 사진: 잘리지 않게 원래 비율 그대로 전체 표시 */
+.taunt .zoom,.ov .zoom{width:auto;aspect-ratio:auto;border-radius:1.4cqw;border-width:.6cqw;background:#000;max-width:84cqw}
+.taunt .zoom{top:2%;height:35cqw}
+.taunt .zoom img,.ov .zoom img{width:auto;height:100%;object-fit:contain}
+.taunt .zoom svg,.ov .zoom svg{width:35cqw}
+.ov .zoom svg{width:18cqw}
+
 @keyframes smug2{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .ov small{color:#ffe066;font-size:clamp(11px,1.5cqw,17px)}
 @media (orientation:portrait){.stage{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}.scr{width:min(100vh,calc(100vw*2.1667))}}
