@@ -10,10 +10,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="크리스마스선물이니">
 <meta name="theme-color" content="#0c0c0e">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
+(function(){var d=document.documentElement;function fit(){var v=window.visualViewport,w=Math.round(v?v.width:innerWidth),h=Math.round(v?v.height:innerHeight);if(!w||!h){w=innerWidth;h=innerHeight}d.style.setProperty('--W',w+'px');d.style.setProperty('--H',h+'px');d.classList.toggle('port',h>w)}fit();addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,250);setTimeout(fit,800)});addEventListener('pageshow',fit)})();
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216070048';
+window.BUILD='20261216072925';
 (function(){
  var busy=false;
  function check(){
@@ -34,10 +37,10 @@ window.BUILD='20261216070048';
 <style>
 :root{color-scheme:dark;--red:#e8352b;--gold:#ffcf6b;--ink:#fff4e6;--soft:#d9c3a8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0c0c0e;color:var(--ink);overflow:hidden;font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:#0c0c0e;color:var(--ink);overflow:hidden;font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer}
-.stage{position:fixed;inset:0;display:grid;place-items:center}
-.scr{position:relative;width:min(100vw,calc(100vh*2.1667));width:min(100vw,calc(100dvh*2.1667));aspect-ratio:19.5/9;container-type:inline-size;overflow:hidden;font-family:Jua,"Noto Sans KR",sans-serif}
+.stage{position:fixed;left:0;top:0;width:var(--W,100vw);height:var(--H,100vh);display:grid;place-items:center}
+.scr{position:relative;width:min(var(--W,100vw),calc(var(--H,100vh)*2.1667));aspect-ratio:19.5/9;container-type:inline-size;overflow:hidden;font-family:Jua,"Noto Sans KR",sans-serif}
 .room{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;inset:0;z-index:5;pointer-events:none;transition:transform .3s ease,opacity .3s ease}
 .fold .hud{transform:translateY(-14cqw);opacity:0}
@@ -128,8 +131,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 @keyframes smug2{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .ov small{color:#ffe066;font-size:clamp(11px,1.5cqw,17px)}
-@media (orientation:portrait){.cam video{inset:auto;left:50%;top:50%;width:75%;height:133.34%;transform:translate(-50%,-50%) rotate(-90deg) scaleX(-1)}}
-@media (orientation:portrait){.stage{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}.scr{width:min(100vh,calc(100vw*2.1667))}}
+html.port .cam video{inset:auto;left:50%;top:50%;width:75%;height:133.34%;transform:translate(-50%,-50%) rotate(-90deg) scaleX(-1)}
+html.port .stage{left:var(--W);top:0;width:var(--H);height:var(--W);transform-origin:0 0;transform:rotate(90deg)}
+html.port .scr{width:min(var(--H),calc(var(--W)*2.1667))}
 .panel{position:fixed;inset:0;z-index:20;display:none;background:#1e140d;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 .panel.on{display:block}
 .panel .in{max-width:760px;margin:0 auto}
