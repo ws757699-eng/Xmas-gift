@@ -4,12 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>크리스마스선물이니</title>
-<meta name="claude:search" content="크리스마스선물이니는 사진 속 상대와 1대1로 하는 과일 카드 종 치기 게임입니다. 폰을 가로로 눕혀 아늑한 서재의 나무 탁자에서 카드를 탭해 넘기고, 사과·포도·수박·귤 중 같은 과일이 정확히 다섯 개가 되면 전면 카메라 앞에서 손을 흔들거나 은색 종을 눌러 먼저 쳐야 합니다. 상대가 먼저 치면 화면이 어두워지고 큰 사진과 녹음 음성으로 놀립니다. 파티 카드 게임, 반응 속도 게임 장르입니다.">
+<meta name="claude:search" content="크리스마스선물이니는 사진 속 상대와 1대1로 하는 과일 카드 종 치기 게임입니다. 폰을 가로로 눕혀 아늑한 서재의 나무 탁자에서 카드가 자동으로 넘어가고, 사과·포도·수박·귤 중 같은 과일이 정확히 다섯 개가 되면 전면 카메라 앞에서 손을 흔들거나 은색 종을 눌러 먼저 쳐야 합니다. 상대가 먼저 치면 화면이 어두워지고 큰 사진과 녹음 음성으로 놀립니다. 파티 카드 게임, 반응 속도 게임 장르입니다.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="크리스마스선물이니">
 <meta name="theme-color" content="#0c0c0e">
+<meta http-equiv="Cache-Control" content="no-cache">
+<script>
+// 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
+window.BUILD='20261216044540';
+(function(){
+ var busy=false;
+ function check(){
+  if(busy||location.protocol!=='https:')return;busy=true;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+   busy=false;if(!j||!j.v||j.v===window.BUILD)return;
+   var u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;
+   u.searchParams.set('v',j.v);location.replace(u.toString());
+  }).catch(function(){busy=false});
+ }
+ check();
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+ window.addEventListener('pageshow',function(e){if(e.persisted)check()});
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -61,9 +80,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ring{position:absolute;left:50%;bottom:3%;width:12cqw;height:12cqw;transform:translateX(-50%);border-radius:50%;z-index:3;opacity:0}
 .ring.on{animation:ring .7s ease-out}
 @keyframes ring{0%{opacity:1;box-shadow:0 0 0 0 #ffcf6bcc}100%{opacity:0;box-shadow:0 0 0 5cqw #ffcf6b00}}
-.hand{position:absolute;left:50%;bottom:8%;width:14cqw;z-index:5;transform:translate(-10%,-30cqw) rotate(-14deg);transition:transform .12s ease-in;pointer-events:none}
+.hand{position:absolute;left:50%;bottom:8%;width:14cqw;z-index:5;transform:translate(75%,-9cqw) rotate(-14deg);transition:transform .12s ease-in;pointer-events:none}
 .hand.on{transform:translate(-10%,0) rotate(-14deg)}
-.hand.peek{transform:translate(-10%,-9cqw) rotate(-14deg);transition:transform .1s}
+.hand.peek{transform:translate(35%,-4cqw) rotate(-14deg);transition:transform .1s}
 .cam{position:absolute;right:3cqw;bottom:3cqw;width:12cqw;aspect-ratio:4/3;z-index:5;border-radius:1cqw;background:#2b2f36;border:.3cqw solid #fff8;overflow:hidden}
 .cam video,.cam svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cam video{transform:scaleX(-1)}
@@ -78,7 +97,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dimz{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#0006 18%,#000e 62%)}
 .zoom{position:absolute;left:50%;top:4%;width:32cqw;aspect-ratio:1;border-radius:50%;border:.9cqw solid #fff;overflow:hidden;box-shadow:0 2cqw 6cqw #000;background:#6c829e;animation:smug 2.4s ease-in-out infinite}
 @keyframes smug{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(3deg)}}
-.wig{position:absolute;left:68%;top:22%;width:10cqw;transform-origin:30% 90%;filter:drop-shadow(0 .8cqw 1cqw #000a);animation:wig .5s ease-in-out infinite alternate}
+.wig{position:absolute;left:73%;top:26%;width:9cqw;transform-origin:30% 90%;filter:drop-shadow(0 .8cqw 1cqw #000a);animation:wig .5s ease-in-out infinite alternate}
 @keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
 .line{position:absolute;left:0;right:0;top:78%;text-align:center;color:#fff;font-size:clamp(20px,4.4cqw,50px);letter-spacing:.05em;text-shadow:0 .4cqw 1.4cqw #000;opacity:0;transform:translateY(.6cqw);transition:opacity .25s,transform .25s}
 .line.on{opacity:1;transform:none}
@@ -157,9 +176,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
  </div>
  <button class="fbtn" id="fbtn" aria-label="위쪽 표시 접기·펼치기"></button>
  <div class="opp" id="opp"><div class="head" id="head"></div><svg class="body" viewBox="0 0 280 200"><use href="#bodyS"/></svg></div>
- <div class="card me" id="cMe"><div class="face" id="fMe"></div><div class="tap" id="tapHint">탭해서 넘기기</div><div class="tag" id="tMe">내 카드</div></div>
+ <div class="card me" id="cMe"><div class="face" id="fMe"></div><div class="tag" id="tMe">내 카드</div></div>
  <div class="card op" id="cOp"><div class="face" id="fOp"></div><div class="tag" id="tOp">원석 카드</div></div>
- <div class="hit me" id="hitMe" role="button" aria-label="내 카드 넘기기"></div>
  <div class="ring" id="ring"></div>
  <div class="bell" id="bell" aria-label="종"><svg viewBox="0 0 120 120"><use href="#bellS"/></svg></div>
  <svg class="hand" id="hand" viewBox="0 0 160 140"><use href="#handS"/></svg>
@@ -169,7 +187,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 
  <div class="ov on" id="ovStart">
   <h1>크리스마스선물이니</h1>
-  <p>같은 과일이 정확히 5개 보이면 원석보다 먼저 종을 쳐요. 내 카드는 탭해서 넘기고, 종은 전면 카메라 앞에서 손을 흔들어 쳐요.</p>
+  <p>같은 과일이 정확히 5개 보이면 원석보다 먼저 종을 쳐요. 카드는 저절로 넘어가요. 종은 전면 카메라 앞에서 손을 흔들어 쳐요.</p>
   <div class="row"><button class="btn" id="bStart">시작</button></div>
   <button class="gear" id="bSet" aria-label="손 흔들기 감도">⚙</button>
   <small id="camInfo"></small>
@@ -201,9 +219,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 {
 const $=id=>document.getElementById(id);
 const FR=['apple','grape','melon','tang'];
-const DEF_TAUNTS=['img/t1.jpg','img/t2.jpg','img/t3.jpg','img/t4.jpg','img/t5.jpg'],DEF_FACE='img/t3.jpg';
+const AV='?v='+window.BUILD;
+const DEF_TAUNTS=[1,2,3,4,5].map(n=>`img/t${n}.jpg`+AV),DEF_FACE='img/t3.jpg'+AV;
 // 원석 목소리: 앞 7개는 글자 없이 소리만, 8번은 글자도 같이
-const VOICES=[1,2,3,4,5,6,7].map(n=>({t:'',b:`voice/r${n}.m4a`})).concat([{t:'아 줴줴이야',b:'voice/v8.m4a'}]);
+const VOICES=[1,2,3,4,5,6,7].map(n=>({t:'',b:`voice/r${n}.m4a`+AV})).concat([{t:'아 줴줴이야',b:'voice/v8.m4a'+AV}]);
 const ROUNDS=10;
 
 // ---------- 저장 (IndexedDB, 실패하면 메모리) ----------
@@ -235,8 +254,20 @@ const emptySVG=`<svg viewBox="0 0 100 140"><use href="#empty"/></svg>`;
 let ac=null;
 const unlockAudio=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}
  try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}};
-const ding=(good=true)=>{if(!ac)return;const t=ac.currentTime;const parts=good?[[1760,.5],[2640,.25],[4180,.12]]:[[220,.5],[233,.4]];
- for(const [f,v] of parts){const o=ac.createOscillator(),g=ac.createGain();o.type=good?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+(good?1.2:.35));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3)}};
+let fx=null;
+const out=()=>{if(!fx){const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=6;c.ratio.value=8;c.attack.value=.002;c.release.value=.15;fx=ac.createGain();fx.gain.value=1;fx.connect(c).connect(ac.destination)}return fx};
+const noiseBuf=()=>{const n=Math.floor(ac.sampleRate*.25),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b};let nb=null;
+// 종소리: 카운터 벨처럼 '땡'
+const bellSnd=()=>{if(!ac)return;const t=ac.currentTime+.005,o0=out(),base=1180;
+ for(const [r,v,d] of [[1,.55,1.6],[2.76,.28,1.1],[5.4,.16,.7],[8.93,.08,.4],[.5,.12,1.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=base*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(o0);o.start(t);o.stop(t+d+.05)}
+ nb=nb||noiseBuf();const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=3500;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);s.connect(f).connect(g).connect(o0);s.start(t);s.stop(t+.06)};
+// 카드 넘기는 소리: '착'
+const flipSnd=()=>{if(!ac)return;const t=ac.currentTime+.005,o0=out();nb=nb||noiseBuf();
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(5000,t);f.frequency.exponentialRampToValueAtTime(900,t+.09);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.12);s.connect(f).connect(g).connect(o0);s.start(t);s.stop(t+.14);
+ const o=ac.createOscillator(),g2=ac.createGain();o.frequency.setValueAtTime(180,t+.06);o.frequency.exponentialRampToValueAtTime(70,t+.13);g2.gain.setValueAtTime(0,t+.06);g2.gain.linearRampToValueAtTime(.5,t+.07);g2.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g2).connect(o0);o.start(t+.06);o.stop(t+.18)};
+// 틀렸을 때 '삐-'
+const buzz=()=>{if(!ac)return;const t=ac.currentTime+.18,o0=out();for(const f of [196,207]){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(o0);o.start(t);o.stop(t+.5)}};
 const decoded=new Map();
 const decode=async b=>{if(!b||!ac)return null;if(decoded.has(b))return decoded.get(b);try{const ab=typeof b==='string'?await (await fetch(b)).arrayBuffer():await b.arrayBuffer();const buf=await ac.decodeAudioData(ab);decoded.set(b,buf);return buf}catch(e){return null}};
 // 대사 하나를 말한다. 끝나는 데 걸리는 시간(초)을 돌려준다.
@@ -265,9 +296,8 @@ const render=()=>{
  const r=react();$('spdT').textContent=`상대 반응 ${r.toFixed(2)}초`;$('spdB').style.width=Math.round((.6-r)/.38*100)+'%';
  const myTurn=G.turn==='me'&&!busy;
  $('cMe').classList.toggle('turn',myTurn);
- $('tapHint').style.display=myTurn&&G.flips<6?'':'none';
 };
-const flipAnim=id=>{const c=$(id);c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')};
+const flipAnim=id=>{flipSnd();const c=$(id);c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')};
 let msgT=null;
 const msg=(t,bad=false,ms=1100)=>{const m=$('msg');m.textContent=t;m.classList.toggle('bad',bad);m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),ms)};
 
@@ -275,7 +305,7 @@ const newGame=()=>{
  const d=newDeck();G={me:{deck:d.slice(0,28),pile:[]},op:{deck:d.slice(28),pile:[]},turn:'me',round:0,flips:0,losses:0};
  busy=false;clearTimeout(aiT);clearTimeout(opT);
  $('taunt').classList.remove('on');$('hand').className='hand';
- render();
+ render();schedNext(1800);
 };
 
 // 카드를 넘긴 뒤: 5인지 보고 상대 반응을 건다
@@ -286,22 +316,20 @@ const afterFlip=()=>{
 };
 const fakeFlinch=()=>{if(busy||!G)return;const o=$('opp');o.classList.remove('flinch');void o.offsetWidth;o.classList.add('flinch');const h=$('hand');h.className='hand peek';setTimeout(()=>{if(!busy)h.className='hand'},260)};
 
-const myFlip=()=>{
- if(!started||!G||G.over||busy||G.turn!=='me')return;
- if(!G.me.deck.length)return endGame();
- G.me.pile.push(G.me.deck.pop());G.flips++;ignoreUntil=performance.now()+500;
- G.turn='op';render();flipAnim('cMe');afterFlip();
- schedOp();
-};
-const schedOp=()=>{clearTimeout(opT);opT=setTimeout(opFlip,800+Math.random()*500-Math.min(G.round,9)*25)};
-const opFlip=()=>{
- if(!G||busy||G.turn!=='op')return;
- if(!G.op.deck.length)return endGame();
- G.op.pile.push(G.op.deck.pop());G.turn='me';render();flipAnim('cOp');afterFlip();
- if(!G.me.deck.length)setTimeout(()=>{if(!busy&&G.turn==='me')endGame()},1500);
+// 카드는 나와 원석이 번갈아 자동으로 넘겨요. 판이 갈수록 조금씩 빨라져요.
+const gap=()=>Math.max(850,1400-Math.min(G.round,10)*55)+Math.random()*300;
+const schedNext=(ms)=>{clearTimeout(opT);opT=setTimeout(autoFlip,ms==null?gap():ms)};
+const autoFlip=()=>{
+ if(!started||!G||G.over||busy)return;
+ const who=G.turn==='me'?G.me:G.op;
+ if(!who.deck.length)return endGame();
+ who.pile.push(who.deck.pop());G.flips++;
+ const id=G.turn==='me'?'cMe':'cOp';G.turn=G.turn==='me'?'op':'me';
+ render();flipAnim(id);afterFlip();
+ schedNext();
 };
 const take=w=>{const n=G.me.pile.length+G.op.pile.length;const cards=shuffle([...G.me.pile,...G.op.pile]);G.me.pile=[];G.op.pile=[];w.deck.unshift(...cards);return n};
-const bellHit=()=>{const b=$('bell');b.classList.add('press');setTimeout(()=>b.classList.remove('press'),160);const r=$('ring');r.classList.remove('on');void r.offsetWidth;r.classList.add('on')};
+const bellHit=()=>{bellSnd();const b=$('bell');b.classList.add('press');setTimeout(()=>b.classList.remove('press'),160);const r=$('ring');r.classList.remove('on');void r.offsetWidth;r.classList.add('on')};
 
 // 내가 종을 칠 때 (손 흔들기 또는 탭)
 const myRing=()=>{
@@ -309,16 +337,16 @@ const myRing=()=>{
  clearTimeout(aiT);bellHit();
  const cam=$('cam');cam.classList.add('on');setTimeout(()=>cam.classList.remove('on'),600);
  if(is5()){
-  ding(true);const n=take(G.me);G.round++;G.turn='me';clearTimeout(opT);
+  const n=take(G.me);G.round++;G.turn='me';clearTimeout(opT);
   msg(`딩! 내가 먼저 쳤다 +${n}장`);render();
-  if(G.round>=ROUNDS||!G.op.deck.length){busy=true;setTimeout(()=>{busy=false;endGame()},1200)}
+  if(G.round>=ROUNDS||!G.op.deck.length){busy=true;clearTimeout(opT);setTimeout(()=>{busy=false;endGame()},1200)}else schedNext(1300)
  }else{
-  ding(false);busy=true;
+  buzz();busy=true;
   if(G.me.deck.length){G.op.deck.unshift(G.me.deck.shift())}
   msg('땡! 5 아님 · 1장 뺏김',true,1400);render();
   const ln=pickLine();
   if(ln)say(ln);
-  setTimeout(()=>{busy=false;render();if(G.turn==='op')schedOp();if(!G.me.deck.length)endGame()},1400);
+  clearTimeout(opT);setTimeout(()=>{busy=false;render();if(!G.me.deck.length)return endGame();schedNext(600)},1400);
  }
 };
 
@@ -326,18 +354,18 @@ const myRing=()=>{
 const aiRing=async()=>{
  if(!G||busy||!is5())return;
  busy=true;clearTimeout(opT);
- const h=$('hand');h.className='hand on';setTimeout(()=>{bellHit();ding(true)},110);
+ const h=$('hand');h.className='hand on';setTimeout(bellHit,110);
  take(G.op);G.round++;G.turn='op';render();
  await taunt();
  h.className='hand';busy=false;render();
  if(G.round>=ROUNDS||!G.me.deck.length)return endGame();
- schedOp();
+ schedNext(900);
 };
 const pickLine=()=>{const L=S.lines;if(!L.length)return{t:'ㅋ',b:null};
  let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastLine)i=(i+1)%L.length;lastLine=i;return L[i]};
 const pickPic=first=>{const P=S.taunts.length?S.taunts:(S.face?[S.face]:[]);if(!P.length)return null;if(first){lastPic=0;return P[0]}let i=Math.floor(Math.random()*P.length);if(P.length>1&&i===lastPic)i=(i+1)%P.length;lastPic=i;return P[i]};
 const taunt=prefer=>new Promise(async res=>{
- const t=$('taunt'),l=$('tl');const first=!G.losses;G.losses++;$('tz').innerHTML=imgHTML(pickPic(first));const ln=pickLine(prefer);
+ const t=$('taunt'),l=$('tl');const first=!G.losses;G.losses++;$('tz').innerHTML=imgHTML(pickPic(first));const ln=first?(lastLine=S.lines.length-1,S.lines[S.lines.length-1]):pickLine();
  l.textContent=ln.t;l.classList.remove('on');t.classList.add('on');$('head').style.visibility='hidden';
  await new Promise(r=>setTimeout(r,1000));
  l.classList.add('on');const d=await say(ln);
@@ -394,12 +422,12 @@ const bellMode=()=>{const on=!camOK||S.tapBell;$('bell').classList.toggle('tappa
 
 // ---------- 입력 ----------
 const press=(el,fn)=>el.addEventListener('pointerdown',e=>{e.preventDefault();fn(e)});
-press($('hitMe'),myFlip);
-press($('cMe'),myFlip);
+
+
 press($('bell'),()=>{if(!camOK||S.tapBell)myRing()});
 $('fbtn').addEventListener('click',()=>{const s=$('scr');s.classList.toggle('fold');try{localStorage.setItem('xg-fold',s.classList.contains('fold')?'1':'0')}catch(e){}});
 try{if(localStorage.getItem('xg-fold')==='0')$('scr').classList.remove('fold')}catch(e){}
-$('bStart').addEventListener('click',async()=>{unlockAudio();S.lines.forEach(l=>decode(l.b));await startCam();$('ovStart').classList.remove('on');newGame();started=true;msg('내 차례부터! 카드를 탭해요',false,1600)});
+$('bStart').addEventListener('click',async()=>{unlockAudio();S.lines.forEach(l=>decode(l.b));await startCam();$('ovStart').classList.remove('on');newGame();started=true;msg('카드가 곧 넘어가요. 5개면 손을 흔들어요!',false,1800)});
 $('bAgain').addEventListener('click',()=>{unlockAudio();$('ovEnd').classList.remove('on');newGame();started=true});
 $('bHome').addEventListener('click',()=>{$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');started=false});
 $('bSet').addEventListener('click',()=>{unlockAudio();openPanel()});
