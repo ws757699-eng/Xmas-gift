@@ -1,7 +1,4 @@
-// 결과 내보내기: 파일 저장과 복사.
-// 구글 시트 공유는 나중에 js/exporters/sheets.js 를 만들어 같은 방식으로 등록하면 된다.
-//   Debate.registerExporter({ id: 'sheets', label: '구글 시트로 보내기',
-//     async run(result) { const rows = [Debate.ROW_HEADER, ...Debate.toRows(result)]; /* Sheets API append */ } });
+// 결과 내보내기: 파일 저장과 복사. (구글 시트는 sheets.js)
 (function (D) {
   function download(name, text, type) {
     const a = document.createElement('a');

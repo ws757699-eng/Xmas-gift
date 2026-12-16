@@ -7,7 +7,7 @@
   function loadSettings() {
     let s = {};
     try { s = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { /* 무시 */ }
-    s.keys = s.keys || {}; s.models = s.models || {};
+    s.keys = s.keys || {}; s.models = s.models || {}; s.exporters = s.exporters || {};
     if (params.get('demo') === '1') s.demo = true;
     return s;
   }
@@ -55,6 +55,7 @@
       model.placeholder = p.defaultModel; model.value = settings.models[p.id] || ''; model.dataset.p = p.id;
       $('providerFields').appendChild(box);
     });
+    renderExporterSettings();
     $('settings').showModal();
   }
   $('openSettings').onclick = openSettings;
@@ -66,9 +67,87 @@
       const v = i.value.trim();
       if (v) bag[i.dataset.p] = v; else delete bag[i.dataset.p];
     });
+    $('exporterFields').querySelectorAll('input').forEach((i) => {
+      const bag = settings.exporters[i.dataset.x] = settings.exporters[i.dataset.x] || {};
+      bag[i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value.trim();
+    });
     saveSettings();
     refreshModeNote();
   });
+
+  // 설정 칸이 있는 내보내기(예: 구글 시트)의 설정 영역을 그린다
+  const exporterOpts = (x) => settings.exporters[x.id] || {};
+  function renderExporterSettings() {
+    const wrap = $('exporterFields');
+    wrap.innerHTML = '';
+    D.listExporters().filter((x) => x.settingsFields).forEach((x) => {
+      const box = document.createElement('fieldset');
+      box.className = 'xfield';
+      const legend = document.createElement('legend');
+      legend.textContent = x.settingsTitle || x.label;
+      box.appendChild(legend);
+      if (x.help) {
+        const det = document.createElement('details');
+        const sum = document.createElement('summary');
+        sum.textContent = '처음 연결하는 법';
+        const ol = document.createElement('ol');
+        x.help.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+        det.append(sum, ol);
+        box.appendChild(det);
+      }
+      const o = exporterOpts(x);
+      x.settingsFields.forEach((f) => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = f.type || 'text';
+        input.dataset.x = x.id; input.dataset.k = f.key;
+        if (f.type === 'checkbox') { input.checked = !!o[f.key]; label.className = 'check'; label.append(input, f.label); }
+        else {
+          input.placeholder = f.placeholder || ''; input.value = o[f.key] || ''; input.autocomplete = 'off';
+          label.append(f.label, input);
+        }
+        box.appendChild(label);
+      });
+      if (x.test) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const msg = document.createElement('span');
+        msg.className = 'note';
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'ghost'; btn.textContent = '연결 시험';
+        btn.onclick = async () => {
+          const cur = {};
+          box.querySelectorAll('input').forEach((i) => { cur[i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
+          btn.disabled = true; showMsg(msg, { message: '확인하는 중…' });
+          try { showMsg(msg, await x.test(cur)); } catch (err) { showMsg(msg, { message: '실패: ' + err.message, bad: true }); }
+          btn.disabled = false;
+        };
+        row.append(msg, btn);
+        box.appendChild(row);
+      }
+      wrap.appendChild(box);
+    });
+  }
+
+  // 내보내기 결과 표시: 문자열 또는 { message, link, bad }
+  function showMsg(el, r) {
+    el.textContent = '';
+    if (!r) return;
+    if (typeof r === 'string') r = { message: r };
+    el.classList.toggle('bad', !!r.bad);
+    el.append(r.message || '');
+    if (r.link) {
+      const a = document.createElement('a');
+      a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '시트 열기';
+      el.append(' ', a);
+    }
+  }
+  async function runExporter(x, label) {
+    const out = $('exportMsg');
+    showMsg(out, { message: label + ' 중…' });
+    try { showMsg(out, await x.run(current, exporterOpts(x))); }
+    catch (err) { showMsg(out, { message: label + ' 실패: ' + err.message, bad: true }); }
+  }
 
   // ---------- 상태 보드 ----------
   let current = null;
@@ -137,6 +216,10 @@
     try {
       await engine.run(topic);
       $('exports').hidden = false;
+      // 자동 전송이 켜진 내보내기 실행 (연습 모드 결과는 보내지 않음)
+      if (!settings.demo) {
+        for (const x of D.listExporters()) if (exporterOpts(x).auto) await runExporter(x, x.label);
+      }
     } finally {
       $('start').disabled = false; $('topic').disabled = false; $('stop').hidden = true;
       $('start').textContent = '새 토론 시작';
@@ -148,10 +231,7 @@
   D.listExporters().forEach((x) => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = x.label;
-    b.onclick = async () => {
-      try { $('exportMsg').textContent = (await x.run(current)) || ''; }
-      catch (err) { $('exportMsg').textContent = '실패: ' + err.message; }
-    };
+    b.onclick = () => runExporter(x, x.label);
     $('exportBtns').appendChild(b);
   });
 
