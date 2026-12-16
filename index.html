@@ -13,7 +13,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216064603';
+window.BUILD='20261216065745';
 (function(){
  var busy=false;
  function check(){
@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .head img,.head svg,.zoom img,.zoom svg{width:100%;height:100%;display:block;object-fit:cover}
 .flinch{animation:flinch .28s ease-out}
 @keyframes flinch{0%{transform:translateX(-50%)}40%{transform:translateX(-50%) translateY(1.4cqw) scale(1.03)}100%{transform:translateX(-50%)}}
-.card{position:absolute;top:13%;width:15.5cqw;aspect-ratio:100/140;z-index:3;filter:drop-shadow(0 1.4cqw 1.2cqw #0009)}
+.card{position:absolute;top:7%;width:14.5cqw;aspect-ratio:100/140;z-index:3;filter:drop-shadow(0 1.4cqw 1.2cqw #0009)}
 .card.me{left:8%;transform:rotate(-7deg)}
 .card.op{right:8%;transform:rotate(6deg)}
 .card .face{width:100%;height:100%}
@@ -83,8 +83,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hand{position:absolute;left:50%;bottom:8%;width:14cqw;z-index:5;transform:translate(75%,-9cqw) rotate(-14deg);transition:transform .12s ease-in;pointer-events:none}
 .hand.on{transform:translate(-10%,0) rotate(-14deg)}
 .hand.peek{transform:translate(35%,-4cqw) rotate(-14deg);transition:transform .1s}
-.cam{position:absolute;right:2cqw;bottom:1.5cqw;width:17cqw;aspect-ratio:4/3;z-index:5;border-radius:1cqw;background:#2b2f36;border:.3cqw solid #fff8;overflow:hidden}
+.cam{position:absolute;right:1.2cqw;bottom:1.2cqw;width:23cqw;aspect-ratio:4/3;z-index:5;border-radius:1cqw;background:#2b2f36;border:.3cqw solid #fff8;overflow:hidden}
 .cam video,.cam svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cam video{object-fit:contain;background:#000}
 .cam video{transform:scaleX(-1)}
 .cam i{position:absolute;left:.6cqw;top:.3cqw;font-style:normal;color:#fff;font-size:clamp(9px,1.2cqw,14px);text-shadow:0 0 .4cqw #000}
 .cam .mt{position:absolute;left:0;bottom:0;height:.6cqw;background:var(--gold);width:0}
@@ -363,6 +364,7 @@ const bellHit=()=>{bellSnd();const b=$('bell');b.classList.add('press');setTimeo
 // 내가 종을 칠 때 (손 흔들기 또는 탭)
 const myRing=()=>{
  if(!G||busy||!started)return;
+ if(!G.me.pile.length&&!G.op.pile.length)return; // 바닥에 카드가 없을 땐(가져간 직후) 무시
  clearTimeout(aiT);bellHit();
  const cam=$('cam');cam.classList.add('on');setTimeout(()=>cam.classList.remove('on'),600);
  if(is5()){
@@ -422,24 +424,36 @@ const startCam=async()=>{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});
   const v=$('vid');v.srcObject=stream;await v.play().catch(()=>{});
   camOK=true;$('camT').textContent='손 흔들기';
-  if(!camLoop){camLoop=true;requestAnimationFrame(tick)}
+  if(!camLoop){camLoop=true;tick()}
   camInfo();return true;
  }catch(e){camOK=false;camInfo();return false}
 };
-let motion=0;
-const tick=()=>{
- requestAnimationFrame(tick);
+let motion=0,need=.12,noise=.02,armed=true,quietN=0,lastT=-1,hits=[],past=[];
+// 카메라 새 프레임마다 한 번만 비교 (같은 프레임끼리 비교해서 움직임이 0으로 끊기던 문제 수정)
+const proc=()=>{
  const v=$('vid');if(!camOK||v.readyState<2)return;
+ if(v.currentTime===lastT)return;lastT=v.currentTime;
  cx.drawImage(v,0,0,48,36);const d=cx.getImageData(0,0,48,36).data;
- const g=new Uint8Array(48*36);for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;
- if(prev){let ch=0;for(let j=0;j<g.length;j++)if(Math.abs(g[j]-prev[j])>28)ch++;motion=ch/g.length}
- prev=g;
- const th=S.sens/100;
- $('camM').style.width=Math.min(100,motion/th*50)+'%';
+ const g=new Uint8Array(48*36);let m=0;for(let i=0,j=0;i<d.length;i+=4,j++){g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;m+=g[j]}m/=g.length;
+ // 3프레임(약 0.1초) 전과 비교: 천천히 손을 들어 올려도 잡힘
+ past.push([g,m]);if(past.length>4)past.shift();
+ if(past.length===4){const [p0,m0]=past[0];let ch=0;const dm=m-m0;for(let j=0;j<g.length;j++)if(Math.abs(g[j]-p0[j]-dm)>26)ch++;motion=ch/g.length}
+ // 화면 전체가 크게 바뀌면(폰이 흔들림·밝기 변화) 손으로 안 봄
+ const shake=motion>.55;
+ if(!shake)noise=noise*.96+Math.min(motion,.2)*.04;
+ need=Math.max(S.sens/100,noise*2.5+.03);
+ hits.push(!shake&&motion>need?1:0);if(hits.length>3)hits.shift();
+ if(motion<need*.5)quietN++;else quietN=0;
+ if(!armed&&quietN>=3)armed=true;
+ $('camM').style.width=Math.min(100,motion/need*50)+'%';
  if($('panel').classList.contains('on')){$('tM').style.width=Math.min(100,motion*300)+'%'}
  const now=performance.now();
- if(motion>th){hot++}else hot=0;
- if(hot>=2&&now>ignoreUntil&&now-lastRing>700&&started&&!$('panel').classList.contains('on')){hot=0;lastRing=now;myRing()}
+ if(armed&&hits[0]+(hits[1]||0)+(hits[2]||0)>=2&&now>ignoreUntil&&now-lastRing>800&&started&&!$('panel').classList.contains('on')){armed=false;hits=[];lastRing=now;ignoreUntil=Math.max(ignoreUntil,now+1500);myRing()}
+};
+const tick=()=>{
+ const v=$('vid');
+ if(v.requestVideoFrameCallback){const f=()=>{proc();v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+ else setInterval(proc,30);
 };
 const camInfo=()=>{
  const t=camOK?'카메라가 켜졌어요. 전면 카메라 앞에서 손을 흔들면 종이 울려요.':'이 화면에서는 카메라를 쓸 수 없어서, 종을 손가락으로 눌러서 쳐요.';
