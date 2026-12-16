@@ -13,7 +13,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216050400';
+window.BUILD='20261216053848';
 (function(){
  var busy=false;
  function check(){
@@ -108,6 +108,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ov .row{display:flex;gap:1.6cqw;flex-wrap:wrap;justify-content:center}
 .btn{background:var(--red);color:#fff;border:0;border-radius:99px;padding:1cqw 3.4cqw;font-family:Jua,sans-serif;font-size:clamp(16px,2.6cqw,30px);min-height:44px}
 .gear{position:absolute;right:1.4cqw;bottom:1.2cqw;width:44px;height:44px;border:0;background:none;color:#fff4;font-size:clamp(16px,2cqw,22px)}
+.help{position:absolute;left:1.4cqw;bottom:1.2cqw;width:44px;height:44px;border:.2cqw solid #fff6;border-radius:50%;background:#ffffff18;color:#fff;font:400 clamp(16px,2.2cqw,24px) Jua,sans-serif}
+#ovHelp{z-index:9;background:#120b07f2}
+#ovHelp ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1.2cqw;max-width:70cqw;text-align:left}
+#ovHelp li{color:#fff;font:500 clamp(14px,2.3cqw,26px)/1.35 "Noto Sans KR",sans-serif;padding-left:4.6cqw;position:relative}
+#ovHelp li b{position:absolute;left:0;top:0;font-size:1.2em;line-height:1.1}
+#ovHelp small{color:var(--soft);font-size:clamp(11px,1.5cqw,16px)}
 .btn.alt{background:#ffffff22;border:.2cqw solid #fff6}
 .ov .zoom{position:relative;left:auto;top:auto;width:22cqw;animation:smug2 2.4s ease-in-out infinite}
 @keyframes smug2{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
@@ -189,8 +195,19 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
   <h1>크리스마스선물이니</h1>
   <p>같은 과일이 정확히 5개 보이면 원석보다 먼저 종을 쳐요. 카드는 저절로 넘어가요. 종은 전면 카메라 앞에서 손을 흔들어 쳐요.</p>
   <div class="row"><button class="btn" data-lv="easy">쉬움</button><button class="btn alt" data-lv="normal">보통</button><button class="btn alt" data-lv="hell">지옥</button></div>
+  <button class="help" id="bHelp" aria-label="게임 설명">?</button>
   <button class="gear" id="bSet" aria-label="손 흔들기 감도">⚙</button>
   <small id="camInfo"></small>
+ </div>
+ <div class="ov" id="ovHelp">
+  <h1>이렇게 해요</h1>
+  <ol>
+   <li><b>🔔</b>할리갈리 규칙이에요. 같은 과일이 딱 5개 보이면 원석보다 먼저 종을 쳐요.</li>
+   <li><b>✋</b>종은 전면 카메라 앞에서 손을 들거나 흔들면 쳐져요.</li>
+   <li><b>🃏</b>카드는 저절로 넘어가요. 화면은 안 눌러도 돼요.</li>
+  </ol>
+  <small>5개가 아닌데 치면 카드 1장을 뺏겨요.</small>
+  <button class="btn" id="bHelpOk">알겠어</button>
  </div>
  <div class="ov" id="ovEnd">
   <div class="zoom" id="ez"></div>
@@ -430,6 +447,9 @@ const press=(el,fn)=>el.addEventListener('pointerdown',e=>{e.preventDefault();fn
 press($('bell'),()=>{if(!camOK||S.tapBell)myRing()});
 $('fbtn').addEventListener('click',()=>{const s=$('scr');s.classList.toggle('fold');try{localStorage.setItem('xg-fold',s.classList.contains('fold')?'1':'0')}catch(e){}});
 try{if(localStorage.getItem('xg-fold')==='0')$('scr').classList.remove('fold')}catch(e){}
+$('bHelp').addEventListener('click',()=>$('ovHelp').classList.add('on'));
+$('bHelpOk').addEventListener('click',()=>{$('ovHelp').classList.remove('on');try{localStorage.setItem('seenHelp','1')}catch(e){}});
+try{if(!localStorage.getItem('seenHelp'))$('ovHelp').classList.add('on')}catch(e){$('ovHelp').classList.add('on')}
 document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',async()=>{lv=LV[b.dataset.lv];$('lvT').textContent=lv.name;unlockAudio();S.lines.forEach(l=>decode(l.b));await startCam();$('ovStart').classList.remove('on');newGame();started=true;msg('카드가 곧 넘어가요. 5개면 손을 흔들어요!',false,1800)}));
 $('bAgain').addEventListener('click',()=>{unlockAudio();$('ovEnd').classList.remove('on');newGame();started=true});
 $('bHome').addEventListener('click',()=>{$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');started=false});
