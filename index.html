@@ -13,7 +13,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // 새 버전이 올라오면 옛 화면 대신 새 화면을 열어요
-window.BUILD='20261216050203';
+window.BUILD='20261216050400';
 (function(){
  var busy=false;
  function check(){
@@ -455,7 +455,7 @@ $('tapBell').addEventListener('change',e=>{S.tapBell=e.target.checked;dbSet('tap
  $('head').innerHTML=imgHTML(S.face);
  G={me:{deck:new Array(28),pile:[]},op:{deck:new Array(28),pile:[]},turn:'me',round:0,flips:0,losses:0};
  $('fMe').innerHTML=backSVG;$('fOp').innerHTML=backSVG;
- $('camInfo').textContent='시작을 누르면 카메라 사용을 물어봐요. 허용하면 손을 흔들어 종을 칠 수 있어요.';
+ $('camInfo').textContent='난이도를 고르면 카메라 사용을 물어봐요. 허용하면 손을 흔들어 종을 칠 수 있어요.';
  bellMode();
 })();
 }
