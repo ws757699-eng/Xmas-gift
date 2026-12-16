@@ -221,7 +221,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 const $=id=>document.getElementById(id);
 const FR=['apple','grape','melon','tang'];
 const LINES0=['뭐하니?','왤케 못하니 ㅋ','내가 또 이겼니 ㅋ','멍청한 여자니 ㅋ','웃기는 짬뽕이니 ㅋ','록 까 ㅋ','이것도 못하니 ㅋ','아 줴줴이야'];
-const DEF_TAUNTS=['img/t1.jpg','img/t2.jpg','img/t3.jpg','img/t4.jpg','img/t5.jpg'],DEF_FACE='img/t3.jpg',LINES_V=2;
+const DEF_TAUNTS=['img/t1.jpg','img/t2.jpg','img/t3.jpg','img/t4.jpg','img/t5.jpg'],DEF_FACE='img/t3.jpg',LINES_V=3;
+const defVoice=t=>{const k=LINES0.indexOf(t);return k<0?null:`voice/v${k+1}.m4a`};
 const ROUNDS=10;
 
 // ---------- 저장 (IndexedDB, 실패하면 메모리) ----------
@@ -230,7 +231,7 @@ const dbOpen=()=>new Promise(res=>{try{const r=indexedDB.open('xmas-gift',1);r.o
 const dbGet=k=>new Promise(res=>{if(!idb)return res(mem[k]);try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(mem[k])}catch(e){res(mem[k])}});
 const dbSet=(k,v)=>new Promise(res=>{mem[k]=v;if(!idb)return res();try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
 
-const S={face:DEF_FACE,taunts:DEF_TAUNTS.slice(),lines:LINES0.map(t=>({t,b:null})),sens:12,tapBell:false};
+const S={face:DEF_FACE,taunts:DEF_TAUNTS.slice(),lines:LINES0.map(t=>({t,b:defVoice(t)})),sens:12,tapBell:false};
 const urls=new Map();
 const urlOf=b=>{if(!b)return null;if(typeof b==='string')return b;if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
 const imgHTML=b=>b?`<img alt="" src="${urlOf(b)}">`:`<svg viewBox="0 0 100 100"><use href="#me"/></svg>`;
@@ -256,7 +257,7 @@ const unlockAudio=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudi
 const ding=(good=true)=>{if(!ac)return;const t=ac.currentTime;const parts=good?[[1760,.5],[2640,.25],[4180,.12]]:[[220,.5],[233,.4]];
  for(const [f,v] of parts){const o=ac.createOscillator(),g=ac.createGain();o.type=good?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+(good?1.2:.35));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3)}};
 const decoded=new Map();
-const decode=async b=>{if(!b||!ac)return null;if(decoded.has(b))return decoded.get(b);try{const buf=await ac.decodeAudioData(await b.arrayBuffer());decoded.set(b,buf);return buf}catch(e){return null}};
+const decode=async b=>{if(!b||!ac)return null;if(decoded.has(b))return decoded.get(b);try{const ab=typeof b==='string'?await (await fetch(b)).arrayBuffer():await b.arrayBuffer();const buf=await ac.decodeAudioData(ab);decoded.set(b,buf);return buf}catch(e){return null}};
 // 대사 하나를 말한다. 끝나는 데 걸리는 시간(초)을 돌려준다.
 const say=async ln=>{const buf=await decode(ln.b);
  if(buf){const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.start();return buf.duration}
@@ -418,7 +419,7 @@ press($('cMe'),myFlip);
 press($('bell'),()=>{if(!camOK||S.tapBell)myRing()});
 $('fbtn').addEventListener('click',()=>{const s=$('scr');s.classList.toggle('fold');try{localStorage.setItem('xg-fold',s.classList.contains('fold')?'1':'0')}catch(e){}});
 try{if(localStorage.getItem('xg-fold')==='0')$('scr').classList.remove('fold')}catch(e){}
-$('bStart').addEventListener('click',async()=>{unlockAudio();await startCam();$('ovStart').classList.remove('on');newGame();started=true;msg('내 차례부터! 카드를 탭해요',false,1600)});
+$('bStart').addEventListener('click',async()=>{unlockAudio();S.lines.forEach(l=>decode(l.b));await startCam();$('ovStart').classList.remove('on');newGame();started=true;msg('내 차례부터! 카드를 탭해요',false,1600)});
 $('bAgain').addEventListener('click',()=>{unlockAudio();$('ovEnd').classList.remove('on');newGame();started=true});
 $('bHome').addEventListener('click',()=>{$('ovEnd').classList.remove('on');$('ovStart').classList.add('on');started=false});
 $('bSet').addEventListener('click',()=>{unlockAudio();openPanel()});
@@ -481,7 +482,7 @@ const toggleRec=async i=>{
 (async()=>{
  await dbOpen();
  const [f,t,l,s,tb,lv]=await Promise.all(['face','taunts','lines','sens','tapBell','linesV'].map(dbGet));
- if(f)S.face=f;if(Array.isArray(t)&&t.length)S.taunts=t;if(Array.isArray(l)&&l.length){S.lines=l;if((lv||1)<LINES_V){for(const x of LINES0)if(!l.some(y=>y.t===x))S.lines.push({t:x,b:null});dbSet('lines',S.lines)}}dbSet('linesV',LINES_V);if(typeof s==='number')S.sens=s;if(typeof tb==='boolean')S.tapBell=tb;
+ if(f)S.face=f;if(Array.isArray(t)&&t.length)S.taunts=t;if(Array.isArray(l)&&l.length){S.lines=l;if((lv||1)<LINES_V){for(const x of LINES0)if(!l.some(y=>y.t===x))S.lines.push({t:x,b:null})}for(const y of S.lines)if(!y.b&&defVoice(y.t))y.b=defVoice(y.t);dbSet('lines',S.lines)}dbSet('linesV',LINES_V);if(typeof s==='number')S.sens=s;if(typeof tb==='boolean')S.tapBell=tb;
  $('head').innerHTML=imgHTML(S.face);
  G={me:{deck:new Array(28),pile:[]},op:{deck:new Array(28),pile:[]},turn:'me',round:0,flips:0,losses:0};
  $('fMe').innerHTML=backSVG;$('fOp').innerHTML=backSVG;
