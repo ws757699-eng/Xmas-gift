@@ -103,10 +103,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pick{display:inline-flex;align-items:center;gap:8px;background:#ffffff1a;border:1px solid #fff5;border-radius:12px;padding:10px 16px;min-height:44px;font-size:15px;cursor:pointer}
 .pick input{display:none}
 .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.lno{min-width:22px;font-weight:700;text-align:center}
 .th{position:relative;width:76px;height:76px;border-radius:50%;overflow:hidden;border:3px solid #fff}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .no{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);background:#000c;color:#fff;font-size:11px;padding:1px 6px;border-radius:8px;white-space:nowrap;pointer-events:none}.th .no.one{background:#c0392b}
 .th button{position:absolute;right:0;top:0;width:28px;height:28px;border-radius:50%;border:0;background:#000c;font-size:14px;line-height:1}
-.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;margin:8px 0}
+.ln{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;margin:8px 0}
 .ln input[type=text]{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #fff4;background:#0006;color:#fff;-webkit-user-select:text;user-select:text}
 .ib{min-width:44px;height:44px;border-radius:10px;border:1px solid #fff4;background:#ffffff14;font-size:14px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .ib.has{border-color:var(--gold);color:var(--gold)}
@@ -191,12 +193,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
   <div class="thumbs" id="faceTh"></div>
 
   <h3>조롱 사진 (여러 장)</h3>
-  <p>질 때마다 이 중 하나가 화면 가운데 크게 떠요.</p>
+  <p>원석 사진 5장이 기본으로 들어 있어요. 판마다 처음 질 때는 1번 사진이 뜨고, 그다음부터는 전부 중에서 아무거나 떠요. 고른 순서대로 번호가 붙어요. 다른 사진을 1번으로 바꾸려면 그 사진을 눌러요.</p>
   <label class="pick">사진 추가<input type="file" accept="image/*" multiple id="iTaunt"></label>
   <div class="thumbs" id="tauntTh"></div>
 
   <h3>조롱 대사와 음성</h3>
   <p>대사마다 녹음 버튼을 누르고 말한 뒤 다시 누르면 저장돼요. 녹음이 안 되면 파일 버튼으로 음성 메모를 골라도 돼요. 음성이 없는 대사는 기계 목소리로 읽어요.</p>
+  <label class="pick">음성 한꺼번에 넣기<input type="file" accept="audio/*" multiple id="iVoices"></label>
+  <p class="note">파일 이름을 1, 2, 3… 처럼 대사 번호로 붙여 두면 번호에 맞춰 들어가요.</p>
   <div id="lns"></div>
   <button class="ib" id="addLn" style="margin-top:6px">+ 대사 추가</button>
   <p id="recInfo" class="note" style="display:none"></p>
@@ -216,7 +220,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 {
 const $=id=>document.getElementById(id);
 const FR=['apple','grape','melon','tang'];
-const LINES0=['뭐하니?','왤케 못하니 ㅋ','내가 또 이겼니 ㅋ','멍청한 여자니 ㅋ','웃기는 짬뽕이니 ㅋ','록 까 ㅋ'];
+const LINES0=['뭐하니?','왤케 못하니 ㅋ','내가 또 이겼니 ㅋ','멍청한 여자니 ㅋ','웃기는 짬뽕이니 ㅋ','록 까 ㅋ','이것도 못하니 ㅋ','아 줴줴이야'];
+const DEF_TAUNTS=['img/t1.jpg','img/t2.jpg','img/t3.jpg','img/t4.jpg','img/t5.jpg'],DEF_FACE='img/t3.jpg',LINES_V=2;
 const ROUNDS=10;
 
 // ---------- 저장 (IndexedDB, 실패하면 메모리) ----------
@@ -225,9 +230,9 @@ const dbOpen=()=>new Promise(res=>{try{const r=indexedDB.open('xmas-gift',1);r.o
 const dbGet=k=>new Promise(res=>{if(!idb)return res(mem[k]);try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(mem[k])}catch(e){res(mem[k])}});
 const dbSet=(k,v)=>new Promise(res=>{mem[k]=v;if(!idb)return res();try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
 
-const S={face:null,taunts:[],lines:LINES0.map(t=>({t,b:null})),sens:12,tapBell:false};
+const S={face:DEF_FACE,taunts:DEF_TAUNTS.slice(),lines:LINES0.map(t=>({t,b:null})),sens:12,tapBell:false};
 const urls=new Map();
-const urlOf=b=>{if(!b)return null;if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
+const urlOf=b=>{if(!b)return null;if(typeof b==='string')return b;if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
 const imgHTML=b=>b?`<img alt="" src="${urlOf(b)}">`:`<svg viewBox="0 0 100 100"><use href="#me"/></svg>`;
 
 // ---------- 서재 배경 ----------
@@ -285,7 +290,7 @@ let msgT=null;
 const msg=(t,bad=false,ms=1100)=>{const m=$('msg');m.textContent=t;m.classList.toggle('bad',bad);m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),ms)};
 
 const newGame=()=>{
- const d=newDeck();G={me:{deck:d.slice(0,28),pile:[]},op:{deck:d.slice(28),pile:[]},turn:'me',round:0,flips:0};
+ const d=newDeck();G={me:{deck:d.slice(0,28),pile:[]},op:{deck:d.slice(28),pile:[]},turn:'me',round:0,flips:0,losses:0};
  busy=false;clearTimeout(aiT);clearTimeout(opT);
  $('taunt').classList.remove('on');$('hand').className='hand';
  render();
@@ -349,9 +354,9 @@ const aiRing=async()=>{
 const pickLine=prefer=>{const L=S.lines.filter(l=>l.t.trim());if(!L.length)return{t:'ㅋ',b:null};
  if(prefer){const p=L.find(l=>l.t.includes(prefer));if(p)return p}
  let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastLine)i=(i+1)%L.length;lastLine=i;return L[i]};
-const pickPic=()=>{const P=S.taunts.length?S.taunts:(S.face?[S.face]:[]);if(!P.length)return null;let i=Math.floor(Math.random()*P.length);if(P.length>1&&i===lastPic)i=(i+1)%P.length;lastPic=i;return P[i]};
+const pickPic=first=>{const P=S.taunts.length?S.taunts:(S.face?[S.face]:[]);if(!P.length)return null;if(first){lastPic=0;return P[0]}let i=Math.floor(Math.random()*P.length);if(P.length>1&&i===lastPic)i=(i+1)%P.length;lastPic=i;return P[i]};
 const taunt=prefer=>new Promise(async res=>{
- const t=$('taunt'),l=$('tl');$('tz').innerHTML=imgHTML(pickPic());const ln=pickLine(prefer);
+ const t=$('taunt'),l=$('tl');const first=!G.losses;G.losses++;$('tz').innerHTML=imgHTML(pickPic(first));const ln=pickLine(prefer);
  l.textContent=ln.t;l.classList.remove('on');t.classList.add('on');$('head').style.visibility='hidden';
  await new Promise(r=>setTimeout(r,1000));
  l.classList.add('on');const d=await say(ln);
@@ -421,11 +426,11 @@ $('bClose').addEventListener('click',()=>{stopRec();$('panel').classList.remove(
 
 // ---------- 설정 화면 ----------
 const shrink=async(file,max=720)=>{try{const u=URL.createObjectURL(file);const im=new Image();im.src=u;await im.decode();const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b||file}catch(e){return file}};
-const thumb=(b,i,kind)=>`<div class="th"><img alt="" src="${urlOf(b)}"><button data-k="${kind}" data-i="${i}" aria-label="빼기">✕</button></div>`;
+const thumb=(b,i,kind)=>`<div class="th"><img alt="" src="${urlOf(b)}"${kind==='taunt'&&i?` data-first="${i}"`:''}><button data-k="${kind}" data-i="${i}" aria-label="빼기">✕</button>${kind==='taunt'?`<span class="no${i?'':' one'}">${i?i+1:'1 첫판'}</span>`:''}</div>`;
 const drawPanel=()=>{
  $('faceTh').innerHTML=S.face?thumb(S.face,0,'face'):'';
  $('tauntTh').innerHTML=S.taunts.map((b,i)=>thumb(b,i,'taunt')).join('');
- $('lns').innerHTML=S.lines.map((l,i)=>`<div class="ln"><input type="text" value="" data-i="${i}" aria-label="대사 ${i+1}"><button class="ib${recI===i?' rec':''}" data-rec="${i}">${recI===i?'■ 멈춤':'● 녹음'}</button><label class="ib">파일<input type="file" accept="audio/*" data-f="${i}"></label><button class="ib${l.b?' has':''}" data-play="${i}" aria-label="듣기">▶</button><button class="ib" data-del="${i}" aria-label="대사 빼기">✕</button></div>`).join('');
+ $('lns').innerHTML=S.lines.map((l,i)=>`<div class="ln"><span class="lno">${i+1}</span><input type="text" value="" data-i="${i}" aria-label="대사 ${i+1}"><button class="ib${recI===i?' rec':''}" data-rec="${i}">${recI===i?'■ 멈춤':'● 녹음'}</button><label class="ib">파일<input type="file" accept="audio/*" data-f="${i}"></label><button class="ib${l.b?' has':''}" data-play="${i}" aria-label="듣기">▶</button><button class="ib" data-del="${i}" aria-label="대사 빼기">✕</button></div>`).join('');
  $('lns').querySelectorAll('input[type=text]').forEach(inp=>inp.value=S.lines[+inp.dataset.i].t);
  $('sens').value=S.sens;$('sensT').textContent=`감도 ${S.sens} (숫자가 작을수록 살짝만 흔들어도 울려요)`;
  $('tL').style.left=Math.min(100,S.sens/100*300)+'%';
@@ -436,7 +441,9 @@ const saveAll=()=>{dbSet('face',S.face);dbSet('taunts',S.taunts);dbSet('lines',S
 const openPanel=()=>{drawPanel();$('panel').classList.add('on')};
 $('iFace').addEventListener('change',async e=>{const f=e.target.files[0];if(f){S.face=await shrink(f);saveAll();drawPanel()}e.target.value=''});
 $('iTaunt').addEventListener('change',async e=>{for(const f of e.target.files)S.taunts.push(await shrink(f));saveAll();drawPanel();e.target.value=''});
+$('iVoices').addEventListener('change',e=>{const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));fs.forEach((f,i)=>{while(S.lines.length<=i)S.lines.push({t:'',b:null});S.lines[i].b=f;decoded.delete(f)});saveAll();drawPanel();e.target.value=''});
 $('panel').addEventListener('click',async e=>{
+ const fi=e.target.closest('[data-first]');if(fi){const i=+fi.dataset.first;S.taunts.unshift(S.taunts.splice(i,1)[0]);saveAll();drawPanel();return}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.k==='face'){S.face=null}
  else if(b.dataset.k==='taunt'){S.taunts.splice(+b.dataset.i,1)}
@@ -473,10 +480,10 @@ const toggleRec=async i=>{
 // ---------- 시작 ----------
 (async()=>{
  await dbOpen();
- const [f,t,l,s,tb]=await Promise.all(['face','taunts','lines','sens','tapBell'].map(dbGet));
- if(f)S.face=f;if(Array.isArray(t))S.taunts=t;if(Array.isArray(l)&&l.length)S.lines=l;if(typeof s==='number')S.sens=s;if(typeof tb==='boolean')S.tapBell=tb;
+ const [f,t,l,s,tb,lv]=await Promise.all(['face','taunts','lines','sens','tapBell','linesV'].map(dbGet));
+ if(f)S.face=f;if(Array.isArray(t)&&t.length)S.taunts=t;if(Array.isArray(l)&&l.length){S.lines=l;if((lv||1)<LINES_V){for(const x of LINES0)if(!l.some(y=>y.t===x))S.lines.push({t:x,b:null});dbSet('lines',S.lines)}}dbSet('linesV',LINES_V);if(typeof s==='number')S.sens=s;if(typeof tb==='boolean')S.tapBell=tb;
  $('head').innerHTML=imgHTML(S.face);
- G={me:{deck:new Array(28),pile:[]},op:{deck:new Array(28),pile:[]},turn:'me',round:0,flips:0};
+ G={me:{deck:new Array(28),pile:[]},op:{deck:new Array(28),pile:[]},turn:'me',round:0,flips:0,losses:0};
  $('fMe').innerHTML=backSVG;$('fOp').innerHTML=backSVG;
  $('camInfo').textContent='시작을 누르면 카메라 사용을 물어봐요. 허용하면 손을 흔들어 종을 칠 수 있어요.';
  bellMode();
