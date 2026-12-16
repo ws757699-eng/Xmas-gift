@@ -201,9 +201,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 {
 const $=id=>document.getElementById(id);
 const FR=['apple','grape','melon','tang'];
-const LINES0=['뭐하니?','왤케 못하니 ㅋ','내가 또 이겼니 ㅋ','멍청한 여자니 ㅋ','웃기는 짬뽕이니 ㅋ','록 까 ㅋ','이것도 못하니 ㅋ','아 줴줴이야'];
-const DEF_TAUNTS=['img/t1.jpg','img/t2.jpg','img/t3.jpg','img/t4.jpg','img/t5.jpg'],DEF_FACE='img/t3.jpg',LINES_V=3;
-const defVoice=t=>{const k=LINES0.indexOf(t);return k<0?null:`voice/v${k+1}.m4a`};
+const DEF_TAUNTS=['img/t1.jpg','img/t2.jpg','img/t3.jpg','img/t4.jpg','img/t5.jpg'],DEF_FACE='img/t3.jpg';
+// 원석 목소리: 앞 7개는 글자 없이 소리만, 8번은 글자도 같이
+const VOICES=[1,2,3,4,5,6,7].map(n=>({t:'',b:`voice/r${n}.m4a`})).concat([{t:'아 줴줴이야',b:'voice/v8.m4a'}]);
 const ROUNDS=10;
 
 // ---------- 저장 (IndexedDB, 실패하면 메모리) ----------
@@ -212,7 +212,7 @@ const dbOpen=()=>new Promise(res=>{try{const r=indexedDB.open('xmas-gift',1);r.o
 const dbGet=k=>new Promise(res=>{if(!idb)return res(mem[k]);try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(mem[k])}catch(e){res(mem[k])}});
 const dbSet=(k,v)=>new Promise(res=>{mem[k]=v;if(!idb)return res();try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}});
 
-const S={face:DEF_FACE,taunts:DEF_TAUNTS.slice(),lines:LINES0.map(t=>({t,b:defVoice(t)})),sens:12,tapBell:false};
+const S={face:DEF_FACE,taunts:DEF_TAUNTS.slice(),lines:VOICES,sens:12,tapBell:false};
 const urls=new Map();
 const urlOf=b=>{if(!b)return null;if(typeof b==='string')return b;if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
 const imgHTML=b=>b?`<img alt="" src="${urlOf(b)}">`:`<svg viewBox="0 0 100 100"><use href="#me"/></svg>`;
@@ -316,7 +316,7 @@ const myRing=()=>{
   ding(false);busy=true;
   if(G.me.deck.length){G.op.deck.unshift(G.me.deck.shift())}
   msg('땡! 5 아님 · 1장 뺏김',true,1400);render();
-  const ln=S.lines.find(l=>l.t.includes('뭐하니'))||S.lines[0];
+  const ln=pickLine();
   if(ln)say(ln);
   setTimeout(()=>{busy=false;render();if(G.turn==='op')schedOp();if(!G.me.deck.length)endGame()},1400);
  }
@@ -333,8 +333,7 @@ const aiRing=async()=>{
  if(G.round>=ROUNDS||!G.me.deck.length)return endGame();
  schedOp();
 };
-const pickLine=prefer=>{const L=S.lines.filter(l=>l.t.trim());if(!L.length)return{t:'ㅋ',b:null};
- if(prefer){const p=L.find(l=>l.t.includes(prefer));if(p)return p}
+const pickLine=()=>{const L=S.lines;if(!L.length)return{t:'ㅋ',b:null};
  let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastLine)i=(i+1)%L.length;lastLine=i;return L[i]};
 const pickPic=first=>{const P=S.taunts.length?S.taunts:(S.face?[S.face]:[]);if(!P.length)return null;if(first){lastPic=0;return P[0]}let i=Math.floor(Math.random()*P.length);if(P.length>1&&i===lastPic)i=(i+1)%P.length;lastPic=i;return P[i]};
 const taunt=prefer=>new Promise(async res=>{
@@ -353,7 +352,7 @@ const endGame=async()=>{
  $('eT').textContent=lost?'원석 승리':'이번엔 내가 이겼다';
  $('eP').textContent=lost?`카드 ${a}장 대 ${b}장. 다시 해 봐도 결과는 같을걸.`:`카드 ${a}장 대 ${b}장. 원석이 다음 판을 벼르고 있어요.`;
  $('ovEnd').classList.add('on');
- if(lost){const ln=pickLine('또 이겼');setTimeout(()=>say(ln),700)}
+ if(lost){const ln=pickLine();setTimeout(()=>say(ln),700)}
 };
 
 // ---------- 카메라 손 흔들기 감지 ----------
